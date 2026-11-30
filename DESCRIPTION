@@ -3,10 +3,10 @@ Title: Colour Palette Selection for Categorical Data
 Version: 0.0.0.9000
 Authors@R: c(
     person("Shanjie", "Jiao",
-           email = "",
+           email = "jiejiao404@gmail.com",
            role = c("aut", "cre")),
-    person("Luna", "Zhang",
-            email = "",
+    person("Luna", "Zhan",
+            email = "zhanjn2@gmail.com",
            role = c("aut", "cre")),
     person("Tallinn", "Splinter",
             email = "tallinn.splinter@gmail.com",
