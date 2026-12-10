@@ -34,14 +34,16 @@ library(catpalettes)
 
 ## 4. Example
 
-This example uses the included `vet_patients` dataset to select colours for species and create related shades for breeds within each species. Before using catpalettes, prepare unique category names and, for nested colours, one group label per category. Patient counts are not required.
+This example uses the included `vet_patients` dataset to select colours for species and create related shades for breeds within each species. Before using catpalettes, prepare unique category names and, for nested colours, one group label per category.
+
+Load the package with `library()` and the included dataset with `data()`.
 
 ```r
 library(catpalettes)
 data("vet_patients", package = "catpalettes")
 ```
 
-**Find palettes** with enough colours for the species. Use `type = NULL` to include all discrete palette types.
+**Find palettes with `find_palettes()`** that have enough colours for the species. Use `type = NULL` to include all discrete palette types.
 
 ```r
 candidates <- find_palettes(
@@ -52,7 +54,7 @@ candidates <- find_palettes(
 head(candidates)
 ```
 
-**Compare candidates** in original and grayscale views. The preview does not filter out similar colours.
+**Compare candidates with `plot_palettes()`** in original and grayscale views. The preview does not filter out similar colours.
 
 ```r
 plot_palettes(
@@ -62,7 +64,7 @@ plot_palettes(
 )
 ```
 
-**Select a palette** and assign its colours to the species. Change the candidate row to choose a different palette.
+**Select a palette with `select_palette()`** and assign its colours to the species. Change the candidate row to choose a different palette.
 
 ```r
 species_colours <- select_palette(
@@ -71,13 +73,13 @@ species_colours <- select_palette(
 )
 ```
 
-**Preview the selected mapping** to see which colour belongs to each species.
+**Preview the selected mapping with `plot_palette()`** to see which colour belongs to each species.
 
 ```r
 plot_palette(species_colours)
 ```
 
-**Create nested colours** for breeds using the selected species colours as `parent`.
+**Create nested colours with `nest_palette()`** for breeds using the selected species colours as `parent`. Use `plot_palette()` to preview the resulting mapping.
 
 ```r
 breed_colours <- nest_palette(
@@ -89,7 +91,7 @@ breed_colours <- nest_palette(
 plot_palette(breed_colours)
 ```
 
-Alternatively, **omit `parent`** to generate grouped colours automatically. This is an alternative to the previous call, not a required additional step.
+Alternatively, **use `nest_palette()` without `parent`** to generate grouped colours automatically. This is an alternative to the previous call, not a required additional step.
 
 ```r
 breed_colours <- nest_palette(
@@ -98,7 +100,7 @@ breed_colours <- nest_palette(
 )
 ```
 
-**Assess colour separation**, if needed. This reports results without changing the colours or preventing their use.
+**Assess colour separation with `assess_palette()`**, if needed. This reports results without changing the colours or preventing their use.
 
 ```r
 assess_palette(
@@ -107,7 +109,7 @@ assess_palette(
 )
 ```
 
-**Export the mapping** to reuse the category colours outside this session.
+**Export the mapping with `export_palette()`** to reuse the category colours outside this session.
 
 ```r
 export_palette(
