@@ -35,6 +35,7 @@ library(catpalettes)
 ## 4. Example
 
 This example uses the included `vet_patients` dataset to select colours for species and create related shades for breeds within each species. Before using catpalettes, prepare unique category names and, for nested colours, one group label per category.
+For a complete worked example, see [example_vet_patients.r](example_vet_patients.r).
 
 Load the package with `library()` and the included dataset with `data()`.
 
