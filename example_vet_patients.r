@@ -3,11 +3,13 @@
 # Run this code from your project's main folder.
 # ============================================================
 
-source("R/cat_palettes.R")
-library(ggplot2)
+install.packages("devtools")
+library(devtools)
+devtools::install_github("Jie-jiao05/catpalettes")
 
-load("data/vet_patients.rda")  
-head(vet_patients)
+library(catpalettes)
+library(ggplot2)
+data("vet_patients", package = "catpalettes")
 
 
 # ============================================================
@@ -15,22 +17,20 @@ head(vet_patients)
 # These summaries provide the categories and values for our charts.
 # ============================================================
 
+# Count patients by species and remove empty categories.
 species_counts <- as.data.frame(table(
   species = vet_patients$species
 ))
 names(species_counts)[2] <- "patients"
 species_counts <- subset(species_counts, patients > 0)
 
+# Count patients by breed within each species and remove empty combinations.
 breed_counts <- as.data.frame(table(
   species = vet_patients$species,
-  breed = vet_patients$breed
+  breed   = vet_patients$breed
 ))
 names(breed_counts)[3] <- "patients"
 breed_counts <- subset(breed_counts, patients > 0)
-
-species_counts
-head(breed_counts)
-
 
 # ============================================================
 # STEP 3: Find and compare palettes for the species
