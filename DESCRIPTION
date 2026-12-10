@@ -7,10 +7,10 @@ Authors@R: c(
            role = c("aut", "cre")),
     person("Luna", "Zhan",
             email = "zhanjn2@gmail.com",
-           role = c("aut", "cre")),
+           role = "aut"),
     person("Tallinn", "Splinter",
             email = "tallinn.splinter@gmail.com",
-           role = c("aut", "cre"))
+           role = "aut")
     )
 Description: A toolkit for colouring categorical data. Provides tools
     for finding palettes with enough colours, assigning colours to
