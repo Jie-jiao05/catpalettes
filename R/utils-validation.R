@@ -107,3 +107,33 @@
   }
   unname(background)
 }
+
+
+#' Validate group membership
+#'
+#' @param groups A vector of group names, one per category.
+#' @param n The number of categories.
+#' @return A validated character vector of group names.
+#' @noRd
+.check_groups <- function(groups, n) {
+  groups <- as.character(groups)
+  if (length(groups) != n || anyNA(groups) || any(!nzchar(trimws(groups)))) {
+    stop("Supply one non-empty group name for each category.", call. = FALSE)
+  }
+  groups
+}
+
+
+#' Validate a luminance range
+#'
+#' @param luminance Two numeric values between 0 and 100.
+#' @return The validated luminance range.
+#' @noRd
+.check_luminance <- function(luminance) {
+  if (!is.numeric(luminance) || length(luminance) != 2L || anyNA(luminance) ||
+      any(!is.finite(luminance)) || any(luminance < 0 | luminance > 100) ||
+      luminance[1] > luminance[2]) {
+    stop("luminance must be two ordered values between 0 and 100.", call. = FALSE)
+  }
+  luminance
+}

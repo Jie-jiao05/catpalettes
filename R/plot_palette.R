@@ -52,11 +52,7 @@ plot_palette <- function(
     }
     groups <- groups[categories]
   }
-  groups <- as.character(groups)
-  if (length(groups) != length(colours) || anyNA(groups) ||
-      any(!nzchar(trimws(groups)))) {
-    stop("Supply one valid group for every colour.")
-  }
+  groups <- .check_groups(groups, length(colours))
 
   plot_data <- do.call(rbind, lapply(views, function(view) {
     data.frame(

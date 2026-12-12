@@ -9,9 +9,10 @@ A data frame with 1,000 rows and 3 variables:
 \describe{
 \item{id}{Unique animal identifier.}
 \item{species}{Factor indicating the animal species:
-Dog, Cat, Rabbit, Bird, or Reptile.}
+Dog, Cat, Rabbit, Bird, or Reptile. Missing for 20 animals.}
 \item{breed}{Factor indicating the animal breed, with
-22 possible breed categories across the five species.}
+22 possible breed categories across the five species.
+Missing for 30 animals.}
 }
 }
 \source{
@@ -25,6 +26,12 @@ data(vet_patients)
 A simulated dataset of 1,000 animals treated at a veterinary
 clinic. The dataset contains species and breed information
 for demonstrating categorical and nested colour palettes.
+}
+\details{
+"Mixed breed" occurs under both Dog and Cat, so the same breed
+name belongs to two species. Together with the missing values,
+this demonstrates how \code{\link[=nest_palette]{nest_palette()}} and \code{\link[=find_palettes]{find_palettes()}}
+handle shared category names and incomplete data.
 }
 \examples{
 data(vet_patients)

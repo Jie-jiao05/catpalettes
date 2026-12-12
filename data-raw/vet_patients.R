@@ -45,4 +45,26 @@ vet_patients <- data.frame(
   breed = factor(breed, levels = unlist(lapply(breeds, names), use.names = FALSE))
 )
 
+# ---- Added messiness, for demonstrating catpalettes features ----------------
+# Done after the main simulation (same RNG stream), so every value above is
+# unchanged except in the rows selected here. The three row sets are disjoint.
+#  - Some cats are "Mixed breed", a breed name shared with Dog, so the same
+#    category appears under two groups.
+#  - Some rows have a missing species or a missing breed.
+cat_rows <- which(vet_patients$species == "Cat")
+mixed_cat_rows <- sample(cat_rows, 25L)
+vet_patients$breed[mixed_cat_rows] <- "Mixed breed"
+
+na_rows <- sample(setdiff(seq_len(n), mixed_cat_rows), 50L)
+na_species_rows <- na_rows[1:20]
+na_breed_rows <- na_rows[21:50]
+vet_patients$species[na_species_rows] <- NA
+vet_patients$breed[na_breed_rows] <- NA
+
+# na.rm = TRUE: rows with a missing species or breed are not Cat / Mixed breed.
+message("Cat / Mixed breed rows: ", sum(vet_patients$species == "Cat" &
+                                          vet_patients$breed == "Mixed breed", na.rm = TRUE))
+message("Missing species: ", sum(is.na(vet_patients$species)),
+        "; missing breed: ", sum(is.na(vet_patients$breed)))
+
 save(vet_patients, file = "data/vet_patients.rda", compress = "xz")

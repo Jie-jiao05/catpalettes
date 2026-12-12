@@ -4,13 +4,22 @@
 \alias{find_palettes}
 \title{Find palettes by size}
 \usage{
-find_palettes(n, type = NULL)
+find_palettes(data = NULL, categories = NULL, n = NULL, type = NULL)
 }
 \arguments{
-\item{n}{Number of colours needed.}
+\item{data}{Optional data frame. If supplied, the number of
+colours needed is the number of distinct values in the
+\code{categories} column.}
+
+\item{categories}{With \code{data}, the name of the column to colour
+(e.g. "species").}
+
+\item{n}{Number of colours needed. Supply either \code{n}, or \code{data}
+and \code{categories}.}
 
 \item{type}{Optional palette type (e.g. "qualitative").
-Defaults to NULL, which includes all palette types.}
+Defaults to NULL, which includes all palette types in the paletteer discrete palettes.
+Specifying type of palettes will pull only discrete palettes of a certain type, with palette types: "qualitative", "sequential", and "divergent".}
 }
 \value{
 A data frame with the following columns:
@@ -28,11 +37,17 @@ the requested number of colours.
 \details{
 Results are sorted alphabetically by palette identifier.
 Palettes are not screened for colour accessibility.
+
+With \code{data}, only observed values are counted (unused factor
+levels are ignored), and rows with a missing value in
+\code{categories} are dropped with a message.
 }
 \examples{
 find_palettes(n = 5)
 
 find_palettes(n = 5, type = "qualitative")
+
+find_palettes(data = vet_patients, categories = "species")
 }
 \seealso{
 \code{\link[=select_palette]{select_palette()}}, \code{\link[=assess_palette]{assess_palette()}}, \code{\link[=plot_palettes]{plot_palettes()}}

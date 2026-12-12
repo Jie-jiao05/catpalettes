@@ -5,28 +5,37 @@
 \title{Create a nested colour palette}
 \usage{
 nest_palette(
-  parent = NULL,
+  data = NULL,
   categories,
-  groups,
+  groups = NULL,
+  parent = NULL,
   hues = NULL,
-  chroma = 45,
+  chroma = NULL,
   luminance = c(35, 85),
-  max_delta_e = 10,
-  max_hue_spread = 20,
-  sources = c("dynamic", "discrete"),
+  max_delta_e = NULL,
+  max_hue_spread = NULL,
+  sources = NULL,
   background = "#FFFFFF"
 )
 }
 \arguments{
-\item{parent}{Optional vector of parent colours, named by group.}
+\item{data}{Optional data frame. If supplied, \code{categories} and
+\code{groups} are column names in \code{data}.}
 
-\item{categories}{A vector of unique category names.}
+\item{categories}{A vector of unique category names, or with
+\code{data}, the name of the category column (e.g. "breed").}
 
-\item{groups}{A vector of group names, one per category.}
+\item{groups}{A vector of group names, one per category, or with
+\code{data}, the name of the group column (e.g. "species"). If NULL,
+every category is its own group and receives its own hue.}
 
-\item{hues}{Optional numeric vector of group hues in degrees.}
+\item{parent}{Optional vector of parent colours, named by group.
+Requires \code{groups}.}
 
-\item{chroma}{Chroma of generated colours. Defaults to 45.}
+\item{hues}{Optional numeric vector of hues in degrees, named by
+group (or by category when \code{groups} is NULL).}
+
+\item{chroma}{Chroma of generated colours. Defaults to 45 when parent is null.}
 
 \item{luminance}{Two numeric values specifying the luminance
 range. Defaults to c(35, 85).}
@@ -45,7 +54,8 @@ palette, ranging from 0 to 180 degrees.}
 \value{
 A named character vector of colours with two attributes:
 \itemize{
-\item groups: Group membership for each category.
+\item groups: Group membership for each category (absent when
+\code{groups} is NULL).
 \item report: A data frame describing how colours were selected
 for each group.
 }
@@ -54,6 +64,10 @@ for each group.
 Assign similar shades to categories within the same group.
 }
 \details{
+If groups is NULL, each category is treated as its own group:
+categories receive evenly spaced hues (or the supplied \code{hues})
+at the middle of the luminance range.
+
 If parent is NULL, colours are generated in the HCL colour
 space using supplied or automatically selected hues.
 
@@ -64,6 +78,14 @@ are generated from the parent colour.
 The hues and chroma arguments can only be specified when
 parent is NULL. The max_delta_e, max_hue_spread and sources
 arguments can only be specified when parent colours are supplied.
+
+With \code{data} and \code{groups}, colours are assigned to each observed
+group-category pair and named "group / category" (e.g.
+"Dog / Mixed breed"), so the same category name under different
+groups gets different colours. Map it in ggplot2 with
+\code{fill = paste(species, breed, sep = " / ")}. Unused factor levels
+are ignored, and rows with a missing value in either column are
+dropped with a message.
 }
 \examples{
 # Without parent colours
@@ -71,6 +93,9 @@ nest_palette(
   categories = c("A1", "A2", "B1", "B2"),
   groups = c("A", "A", "B", "B")
 )
+
+# From a data frame
+nest_palette(vet_patients, categories = "breed", groups = "species")
 
 # With parent colours
 \dontrun{

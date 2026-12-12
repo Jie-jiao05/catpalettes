@@ -14,16 +14,8 @@
 .generate_groups <- function(
     categories, groups, hues = NULL, luminance = c(45, 80), chroma = 45) {
   categories <- .check_categories(categories)
-  groups <- as.character(groups)
-  if (length(groups) != length(categories) || anyNA(groups) ||
-      any(!nzchar(trimws(groups)))) {
-    stop("Supply one non-empty group name for each category.", call. = FALSE)
-  }
-  if (!is.numeric(luminance) || length(luminance) != 2L || anyNA(luminance) ||
-      any(!is.finite(luminance)) || any(luminance < 0 | luminance > 100) ||
-      luminance[1] > luminance[2]) {
-    stop("luminance must be two ordered values between 0 and 100.")
-  }
+  groups <- .check_groups(groups, length(categories))
+  luminance <- .check_luminance(luminance)
   if (!is.numeric(chroma) || length(chroma) != 1L || is.na(chroma) ||
       !is.finite(chroma) || chroma < 0) {
     stop("chroma must be a finite non-negative number.")
@@ -97,14 +89,48 @@
 }
 
 
-# Internal cache for sequential palette catalogues
-.catpalettes_cache <- new.env(parent = emptyenv())
-
-
-#' Build a catalogue of sequential colour palettes
+#' Summarise one palette for parent matching
 #'
-#' Retrieve sequential palettes from paletteer and cache
-#' the results to avoid repeated computations.
+#' Flattens a palette onto the background, keeps its coloured
+#' shades, orders them dark to light and measures hue spread.
+#' Shared by data-raw/sequential_palettes.R (build time) and
+#' .sequential_catalogue() (run time, transparent palettes only).
+#'
+#' @param palette_id A paletteer identifier.
+#' @param source "dynamic" or "discrete".
+#' @param colours A character vector of the palette's colours.
+#' @param background A single opaque background colour.
+#' @return A list with palette_id, source, colours, lab and
+#'   hue_spread, or NULL if fewer than two shades are usable.
+#' @noRd
+.summarise_palette <- function(palette_id, source, colours, background) {
+  colours <- unname(.flatten_colours(colours, background))
+  hcl <- .hcl_coords(colours)
+  # Keep coloured shades only: drop near-white, near-black and grey ends.
+  usable <- hcl[, "L"] >= 15 & hcl[, "L"] <= 92 & hcl[, "C"] >= 15
+  if (sum(usable) < 2L) return(NULL)
+  colours <- colours[usable]
+  hcl <- hcl[usable, , drop = FALSE]
+  radians <- hcl[, "H"] * pi / 180
+  weights <- hcl[, "C"]
+  mean_hue <- (atan2(sum(weights * sin(radians)),
+                     sum(weights * cos(radians))) * 180 / pi) %% 360
+  ordered <- order(hcl[, "L"])                     # dark to light
+  list(
+    palette_id = palette_id, source = source,
+    colours = colours[ordered],
+    lab = .lab_coords(colours[ordered]),
+    hue_spread = max(.hue_difference(hcl[, "H"], mean_hue))
+  )
+}
+
+
+#' Get the catalogue of sequential colour palettes
+#'
+#' Reads the precomputed catalogue in R/sysdata.rda
+#' (`sequential_palettes`, built by data-raw/sequential_palettes.R
+#' on a white background). Palettes with transparent colours are
+#' re-summarised when a different background is requested.
 #'
 #' @param sources A character vector specifying the palette
 #'   sources: "dynamic", "discrete", or both.
@@ -112,59 +138,13 @@
 #' @return A list containing sequential palette information.
 #' @noRd
 .sequential_catalogue <- function(sources, background) {
-  key <- paste(c(sort(sources), background), collapse = "|")
-  if (!is.null(.catpalettes_cache[[key]])) return(.catpalettes_cache[[key]])
-
-  listing <- list()
-  if ("dynamic" %in% sources) {
-    d <- as.data.frame(paletteer::palettes_dynamic_names)
-    d <- d[d$type == "sequential", ]
-    listing$dynamic <- data.frame(
-      palette_id = paste(d$package, d$palette, sep = "::"),
-      length = d$length, source = "dynamic", stringsAsFactors = FALSE
-    )
-  }
-  if ("discrete" %in% sources) {
-    d <- as.data.frame(paletteer::palettes_d_names)
-    d <- d[d$type == "sequential", ]
-    listing$discrete <- data.frame(
-      palette_id = paste(d$package, d$palette, sep = "::"),
-      length = d$length, source = "discrete", stringsAsFactors = FALSE
-    )
-  }
-  listing <- do.call(rbind, listing)
-
-  catalogue <- lapply(seq_len(nrow(listing)), function(i) {
-    tryCatch({
-      id <- listing$palette_id[i]
-      colours <- if (listing$source[i] == "dynamic") {
-        paletteer::paletteer_dynamic(id, listing$length[i])
-      } else {
-        paletteer::paletteer_d(id)
-      }
-      colours <- unname(.flatten_colours(as.character(colours), background))
-      hcl <- .hcl_coords(colours)
-      # Keep coloured shades only: drop near-white, near-black and grey ends.
-      usable <- hcl[, "L"] >= 15 & hcl[, "L"] <= 92 & hcl[, "C"] >= 15
-      if (sum(usable) < 2L) return(NULL)
-      colours <- colours[usable]
-      hcl <- hcl[usable, , drop = FALSE]
-      radians <- hcl[, "H"] * pi / 180
-      weights <- hcl[, "C"]
-      mean_hue <- (atan2(sum(weights * sin(radians)),
-                         sum(weights * cos(radians))) * 180 / pi) %% 360
-      ordered <- order(hcl[, "L"])                     # dark to light
-      list(
-        palette_id = id, source = listing$source[i],
-        colours = colours[ordered],
-        lab = .lab_coords(colours[ordered]),
-        hue_spread = max(.hue_difference(hcl[, "H"], mean_hue))
-      )
-    }, error = function(e) NULL)
+  entries <- Filter(function(x) x$source %in% sources, sequential_palettes)
+  same_background <- identical(background, attr(sequential_palettes, "background"))
+  catalogue <- lapply(entries, function(x) {
+    if (x$opaque || same_background) return(x$summary)
+    .summarise_palette(x$palette_id, x$source, x$raw, background)
   })
-  catalogue <- Filter(Negate(is.null), catalogue)
-  .catpalettes_cache[[key]] <- catalogue
-  catalogue
+  Filter(Negate(is.null), catalogue)
 }
 
 
@@ -195,20 +175,14 @@
     background = "#FFFFFF") {
   parent <- .check_colours(parent)
   categories <- .check_categories(categories)
-  groups <- as.character(groups)
+  groups <- .check_groups(groups, length(categories))
   background <- .check_background(background)
-  if (length(groups) != length(categories) || anyNA(groups)) {
-    stop("Supply one group name for each category.", call. = FALSE)
-  }
   if (is.null(names(parent)) || !all(unique(groups) %in% names(parent))) {
     stop("parent must be a named colour vector covering every group, ",
          "e.g. the output of select_palette().", call. = FALSE)
   }
   max_delta_e <- .check_threshold(max_delta_e)
-  if (!is.numeric(luminance) || length(luminance) != 2L || anyNA(luminance) ||
-      any(!is.finite(luminance)) || any(luminance < 0 | luminance > 100) || luminance[1] > luminance[2]) {
-    stop("luminance must be two ordered values between 0 and 100.", call. = FALSE)
-  }
+  luminance <- .check_luminance(luminance)
   sources <- match.arg(sources, c("dynamic", "discrete"), several.ok = TRUE)
 
   catalogue <- .sequential_catalogue(sources, background)

@@ -42,6 +42,7 @@ Load the package with `library()` and the included dataset with `data()`.
 ```r
 library(catpalettes)
 data("vet_patients", package = "catpalettes")
+
 ```
 
 **Find palettes with `find_palettes()`** that have enough colours for the species. Use `type = NULL` to include all discrete palette types.
@@ -87,6 +88,18 @@ breed_colours <- nest_palette(
   parent     = species_colours,
   categories = breed_data$breed,
   groups     = breed_data$species
+)
+
+plot_palette(breed_colours)
+```
+If there are non-unique categories between groups, (for example "mixed breed" in both cats and dogs), it is recommended to pipe in the entire dataframe and specify categories and groups using variable names instead of independent vectors. This allows the same category to be assigned different colours under different groups. 
+
+```r
+breed_colours <- nest_palette(
+data = vet_patients, 
+categories = "breed", 
+groups = "species", 
+parent = species_colours
 )
 
 plot_palette(breed_colours)

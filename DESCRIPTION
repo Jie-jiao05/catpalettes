@@ -35,3 +35,9 @@ Imports:
     utils
 URL: https://github.com/Jie-jiao05/catpalettes
 BugReports: https://github.com/Jie-jiao05/catpalettes/issues
+Suggests: 
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+VignetteBuilder: knitr

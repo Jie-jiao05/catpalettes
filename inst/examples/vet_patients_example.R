@@ -9,7 +9,7 @@ library(ggplot2)
 data("vet_patients", package = "catpalettes")
 
 head(vet_patients)
-#about remove one will still function
+
 #library(dplyr)
 #vet_patients |> group_by(species, breed) |> tally()
 #vet_patients$species[vet_patients$breed == "Poodle"] <- NA
@@ -22,15 +22,15 @@ head(vet_patients)
 species_counts <- as.data.frame(table(
   species = vet_patients$species
 ))
-names(species_counts)[2] <- "patients"
-species_counts <- subset(species_counts, patients > 0)
+
+species_counts <- subset(species_counts, Freq > 0)
 
 breed_counts <- as.data.frame(table(
   species = vet_patients$species,
   breed = vet_patients$breed
 ))
-names(breed_counts)[3] <- "patients"
-breed_counts <- subset(breed_counts, patients > 0)
+
+breed_counts <- subset(breed_counts, Freq > 0)
 
 species_counts
 head(breed_counts)
@@ -45,7 +45,7 @@ head(breed_counts)
 
 candidates <- find_palettes(
   n = nrow(species_counts),
-  type = "qualitative"  # <- Use NULL to include all discrete palette types.
+  type = NULL  # <- Use NULL to include all discrete palette types.
 )
 
 head(candidates)

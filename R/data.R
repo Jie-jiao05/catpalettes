@@ -8,10 +8,17 @@
 #' \describe{
 #'   \item{id}{Unique animal identifier.}
 #'   \item{species}{Factor indicating the animal species:
-#'     Dog, Cat, Rabbit, Bird, or Reptile.}
+#'     Dog, Cat, Rabbit, Bird, or Reptile. Missing for 20 animals.}
 #'   \item{breed}{Factor indicating the animal breed, with
-#'     22 possible breed categories across the five species.}
+#'     22 possible breed categories across the five species.
+#'     Missing for 30 animals.}
 #' }
+#'
+#' @details
+#' "Mixed breed" occurs under both Dog and Cat, so the same breed
+#' name belongs to two species. Together with the missing values,
+#' this demonstrates how [nest_palette()] and [find_palettes()]
+#' handle shared category names and incomplete data.
 #'
 #' @source Simulated data generated for the catpalettes package
 #'   using a random seed of 2026. All observations are fictional.
