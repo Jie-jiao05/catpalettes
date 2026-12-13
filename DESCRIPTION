@@ -1,6 +1,6 @@
 Package: catpalettes
 Title: Colour Palette Selection for Categorical Data
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: c(
     person("Shanjie", "Jiao",
            email = "jiejiao404@gmail.com",
@@ -12,7 +12,8 @@ Authors@R: c(
             email = "tallinn.splinter@gmail.com",
            role = "aut")
     )
-Description: A toolkit for colouring categorical data. Provides tools
+Description: A toolkit for colouring categorical data, built on the palettes
+    collected by the 'paletteer' package. Provides tools
     for finding palettes with enough colours, assigning colours to
     categories, and creating related shades for categories within groups.
     Supports existing parent colours or automatically generated group
@@ -24,7 +25,7 @@ Config/roxygen2/version: 8.1.1
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
-    R (>= 3.5.0)
+    R (>= 4.1.0)
 Imports: 
     colorspace,
     ggplot2,
@@ -35,7 +36,8 @@ Imports:
     utils
 URL: https://github.com/Jie-jiao05/catpalettes
 BugReports: https://github.com/Jie-jiao05/catpalettes/issues
-Suggests: 
+Suggests:
+    dplyr,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)

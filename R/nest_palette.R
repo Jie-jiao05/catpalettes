@@ -11,11 +11,11 @@
 #'   every category is its own group and receives its own hue.
 #' @param parent Optional vector of parent colours, named by group.
 #'   Requires `groups`.
-#' @param hues Optional numeric vector of hues in degrees, named by
-#'   group (or by category when `groups` is NULL).
-#' @param chroma Chroma of generated colours. Defaults to 45 when parent is null.
-#' @param luminance Two numeric values specifying the luminance
-#'   range. Defaults to c(35, 85).
+#' @param hues Optional numeric vector of hues in degrees (range 0-360, e.g. 0 = red, 120 = green, 240 = blue), named by
+#'   group (or by category when `groups` is NULL). 
+#' @param chroma Chroma of generated colours. This is related to the colour intensity. Typical range between 0-100. Defaults to 60 when parent is null.
+#' @param luminance Two numeric values specifying the luminance (perceived brightness)
+#'   range (0-100). Defaults to c(35, 85).
 #' @param max_delta_e Maximum colour distance between a parent
 #'   colour and a matching palette shade.
 #' @param max_hue_spread Maximum hue spread within a matching
@@ -65,6 +65,7 @@
 #' )
 #'
 #' # From a data frame
+#' data(vet_patients)
 #' nest_palette(vet_patients, categories = "breed", groups = "species")
 #'
 #' # With parent colours
@@ -104,7 +105,7 @@ nest_palette <- function(
     if (!is.null(max_delta_e) || !is.null(max_hue_spread) || !is.null(sources)) {
       stop("Matching settings require parent colours.", call. = FALSE)
     }
-    if (is.null(chroma)) chroma <- 45
+    if (is.null(chroma)) chroma <- 60
     result <- .generate_groups(categories, groups, hues, luminance, chroma)
     if (flat) attr(result, "groups") <- NULL
     group_names <- unique(groups)

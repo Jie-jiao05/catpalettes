@@ -36,6 +36,7 @@
 #'
 #' find_palettes(n = 5, type = "qualitative")
 #'
+#' data(vet_patients)
 #' find_palettes(data = vet_patients, categories = "species")
 find_palettes <- function(data = NULL, categories = NULL, n = NULL, type = NULL) {
   if (!is.null(data)) {

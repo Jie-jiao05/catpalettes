@@ -4,13 +4,24 @@
 \alias{select_palette}
 \title{Select colours for categorical data}
 \usage{
-select_palette(palette = NULL, categories = NULL, n = NULL, colours = NULL)
+select_palette(
+  data = NULL,
+  palette = NULL,
+  categories = NULL,
+  n = NULL,
+  colours = NULL
+)
 }
 \arguments{
+\item{data}{Optional data frame. If supplied, \code{categories} is
+the name of a column in \code{data}.}
+
 \item{palette}{A paletteer identifier in "package::palette"
 format.}
 
-\item{categories}{An optional vector of unique category names.}
+\item{categories}{An optional vector of unique category names,
+or with \code{data}, the name of the category column
+(e.g. "species").}
 
 \item{n}{An optional positive integer specifying the number
 of colours to select.}
@@ -31,6 +42,13 @@ Colours are selected in their original order without
 interpolation. Transparency is preserved.
 If categories and n are both supplied, their lengths
 must agree.
+
+With \code{data}, the categories are the observed values of the
+\code{categories} column (unused factor levels are ignored, factor
+level order is kept), and rows with a missing value in that
+column are dropped with a message, as in \code{\link[=find_palettes]{find_palettes()}} and
+\code{\link[=nest_palette]{nest_palette()}}. Without \code{data}, category names must be unique
+and non-missing.
 }
 \examples{
 select_palette(palette = "RColorBrewer::Set2", n = 3)
@@ -39,6 +57,11 @@ select_palette(
   colours = c("red", "blue", "green"),
   categories = c("A", "B", "C")
 )
+
+# From a data frame
+data(vet_patients)
+select_palette(vet_patients, palette = "RColorBrewer::Set2",
+               categories = "species")
 }
 \seealso{
 \code{\link[=find_palettes]{find_palettes()}}, \code{\link[=nest_palette]{nest_palette()}}, \code{\link[=plot_palette]{plot_palette()}}

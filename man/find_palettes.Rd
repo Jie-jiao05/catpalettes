@@ -47,6 +47,7 @@ find_palettes(n = 5)
 
 find_palettes(n = 5, type = "qualitative")
 
+data(vet_patients)
 find_palettes(data = vet_patients, categories = "species")
 }
 \seealso{

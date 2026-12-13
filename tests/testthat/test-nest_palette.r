@@ -1,6 +1,6 @@
-vet_patients <- local({
-  utils::data("vet_patients", package = "catpalettes", envir = environment())
-  vet_patients
+vet_patients_raw <- local({
+  utils::data("vet_patients_raw", package = "catpalettes", envir = environment())
+  vet_patients_raw
 })
 
 # Species colours used as parents throughout.
@@ -10,10 +10,10 @@ species_colours <- c(
 )
 
 # Observed species-breed pairs, in factor order: the vector-mode equivalent
-# of nest_palette(vet_patients, "breed", "species"). vet_patients has 20
+# of nest_palette(vet_patients_raw, "breed", "species"). vet_patients_raw has 20
 # missing species and 30 missing breeds; nest_palette() drops those rows,
 # so they are excluded here too.
-vet_pairs <- unique(vet_patients[c("species", "breed")])
+vet_pairs <- unique(vet_patients_raw[c("species", "breed")])
 vet_pairs <- vet_pairs[stats::complete.cases(vet_pairs), ]
 vet_pairs <- vet_pairs[order(vet_pairs$species, vet_pairs$breed), ]
 
@@ -21,7 +21,7 @@ vet_pairs <- vet_pairs[order(vet_pairs$species, vet_pairs$breed), ]
 # composite "species / breed" names that data mode produces.
 vet_keys <- paste(vet_pairs$species, vet_pairs$breed, sep = " / ")
 
-# Messages nest_palette() gives when it drops the incomplete vet_patients rows.
+# Messages nest_palette() gives when it drops the incomplete vet_patients_raw rows.
 dropped_both <- "Dropped 50 of 1000 rows with missing values \\(species: 20, breed: 30\\)"
 dropped_breed <- "Dropped 30 of 1000 rows with missing values \\(breed: 30\\)"
 
@@ -199,7 +199,7 @@ test_that("a non-white background still returns valid colours", {
 test_that("data mode gives the same colours as the vector interface", {
   for (parent in list(species_colours, NULL)) {
     expect_message(
-      from_data <- nest_palette(vet_patients, "breed", "species", parent = parent),
+      from_data <- nest_palette(vet_patients_raw, "breed", "species", parent = parent),
       dropped_both
     )
     from_vectors <- nest_palette(
@@ -213,17 +213,17 @@ test_that("data mode gives the same colours as the vector interface", {
 })
 
 test_that("data mode names colours 'group / category', in factor order", {
-  expect_message(colours <- nest_palette(vet_patients, "breed", "species"), dropped_both)
+  expect_message(colours <- nest_palette(vet_patients_raw, "breed", "species"), dropped_both)
 
   expect_identical(names(colours), paste(vet_pairs$species, vet_pairs$breed, sep = " / "))
   expect_identical(unname(attr(colours, "groups")), as.character(vet_pairs$species))
   expect_identical(names(attr(colours, "groups")), names(colours))
 })
 
-test_that("in vet_patients, Dog and Cat 'Mixed breed' get different colours", {
+test_that("in vet_patients_raw, Dog and Cat 'Mixed breed' get different colours", {
   for (parent in list(NULL, species_colours)) {
     expect_message(
-      colours <- nest_palette(vet_patients, "breed", "species", parent = parent),
+      colours <- nest_palette(vet_patients_raw, "breed", "species", parent = parent),
       dropped_both
     )
     expect_true(all(c("Dog / Mixed breed", "Cat / Mixed breed") %in% names(colours)))
@@ -270,13 +270,13 @@ test_that("data mode ignores unused factor levels and keeps level order", {
 })
 
 test_that("data-mode argument errors are clear", {
-  expect_error(nest_palette(vet_patients, "colour", "species"), "categories must be the name")
-  expect_error(nest_palette(vet_patients, "breed", "colour"), "groups must be the name")
-  expect_error(nest_palette(vet_patients, "breed", "breed"), "different columns")
+  expect_error(nest_palette(vet_patients_raw, "colour", "species"), "categories must be the name")
+  expect_error(nest_palette(vet_patients_raw, "breed", "colour"), "groups must be the name")
+  expect_error(nest_palette(vet_patients_raw, "breed", "breed"), "different columns")
   expect_error(nest_palette(list(a = 1), "a"), "data frame")
   expect_error(
     expect_message(
-      nest_palette(vet_patients, "breed", "species", parent = c(Dog = "red")),
+      nest_palette(vet_patients_raw, "breed", "species", parent = c(Dog = "red")),
       dropped_both
     ),
     "covering every group"
@@ -317,14 +317,14 @@ test_that("without groups, hues, chroma and luminance can still be set", {
 })
 
 test_that("data mode without groups colours each observed category", {
-  expect_message(colours <- nest_palette(vet_patients, "breed"), dropped_breed)
+  expect_message(colours <- nest_palette(vet_patients_raw, "breed"), dropped_breed)
 
   # Without groups, "Mixed breed" is a single category (one colour).
-  expect_identical(names(colours), levels(droplevels(vet_patients$breed)))
+  expect_identical(names(colours), levels(droplevels(vet_patients_raw$breed)))
   expect_null(attr(colours, "groups"))
   expect_identical(
     as.vector(colours),
-    as.vector(nest_palette(categories = levels(droplevels(vet_patients$breed))))
+    as.vector(nest_palette(categories = levels(droplevels(vet_patients_raw$breed))))
   )
 })
 
@@ -335,7 +335,7 @@ test_that("parent without groups is rejected", {
   )
   expect_error(
     expect_message(
-      nest_palette(vet_patients, "breed", parent = species_colours),
+      nest_palette(vet_patients_raw, "breed", parent = species_colours),
       dropped_breed
     ),
     "groups must also be supplied"

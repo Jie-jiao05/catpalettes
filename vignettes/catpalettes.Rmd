@@ -1,8 +1,8 @@
 ---
-title: "catpalettes"
+title: "Getting started with catpalettes"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{catpalettes}
+  %\VignetteIndexEntry{Getting started with catpalettes}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -10,95 +10,157 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
 )
 ```
+
+## Introduction
+
+Charts with many categories often need two kinds of colour:
+
+- **distinct colours** for top-level groups, such as animal species, and
+- **related shades** for categories nested inside each group, such as breeds
+  within a species.
+
+catpalettes helps with both. This tutorial walks through a complete example
+using the simulated veterinary data that ships with the package. You will:
+
+1. explore the example data,
+2. find, preview and select a palette for species,
+3. create breed colours that are shades of their species colour,
+4. handle messy data with missing values and shared category names,
+5. generate colours without a starting palette, and
+6. check and export the final colours.
 
 ```{r setup}
 library(catpalettes)
 library(ggplot2)
-data("vet_patients", package = "catpalettes")
 ```
 
+## 1. The example data
 
+catpalettes includes two versions of a simulated dataset of animals treated
+at a veterinary clinic. All observations are fictional.
+
+| Dataset            | Rows  | Description                                                                 |
+|--------------------|-------|-----------------------------------------------------------------------------|
+| `vet_patients`     | 925   | Clean data: no missing values, and every breed belongs to only one species. |
+| `vet_patients_raw` | 1,000 | Messy data: some missing species and breeds, and "Mixed breed" occurs for both dogs and cats. |
+
+Most of this tutorial uses the clean `vet_patients`. Section 4 uses
+`vet_patients_raw` to show how catpalettes handles messier data.
 
 ```{r}
+data("vet_patients", package = "catpalettes")
 head(vet_patients)
+```
 
+### Counting categories
 
-species_counts <- as.data.frame(table(
-  species = vet_patients$species
-))
+Before choosing colours, it helps to know how many categories need a colour.
+We count the patients per species, and per species and breed. `table()` also
+lists factor levels with no patients, so those rows (`Freq == 0`) are removed.
 
-species_counts <- subset(species_counts, Freq>0)
+```{r}
+species_counts <- as.data.frame(table(species = vet_patients$species))
+species_counts <- subset(species_counts, Freq > 0)
 species_counts
+```
 
+```{r}
 breed_counts <- as.data.frame(table(
   species = vet_patients$species,
   breed = vet_patients$breed
 ))
-
-breed_counts <- subset(breed_counts, Freq>0)
+breed_counts <- subset(breed_counts, Freq > 0)
 
 # Key matching the "species / breed" colour names that nest_palette() returns
-# when given the data frame (so Dog and Cat "Mixed breed" stay distinct).
+# when it is given a data frame (see Section 3).
 breed_counts$key <- paste(breed_counts$species, breed_counts$breed, sep = " / ")
-breed_counts
+head(breed_counts)
+```
 
-#vet_patients |> group_by(species, breed) |> tally()
-#vet_patients$species[vet_patients$breed == "Poodle"] <- NA
-#vet_patients$breed[vet_patients$breed == "Persian"] <- NA
-``` 
+There are `r nrow(species_counts)` species and `r nrow(breed_counts)` breeds.
+Species are the top-level groups and breeds are nested within them.
 
-We see that in this example vets dataset, there are 5 distinct species, with 
+## 2. Colours for the species
+
+### Find candidate palettes
+
+`find_palettes()` searches the discrete palettes in
+[paletteer](https://github.com/EmilHvitfeldt/paletteer) for palettes with at
+least the number of colours you need. Use `type = NULL` to include all palette
+types, or set `type` to `"qualitative"`, `"sequential"` or `"divergent"`.
 
 ```{r}
-
-
-# ============================================================
-# STEP 3: Find and compare palettes for the species
-# OUR FUNCTION: find_palettes() finds palettes with enough colours.
-# OUR FUNCTION: plot_palettes() previews their appearance.
-# Grayscale is displayed without rejecting similar shades.
-# ============================================================
-
 candidates <- find_palettes(
   n = nrow(species_counts),
-  type = NULL  # <- Use NULL to include all discrete palette types.
+  type = NULL
 )
 
 head(candidates)
 nrow(candidates)
-find_palettes(data = vet_patients, categories = "species")  #instead of supplying n, you can also supply the dataframe and the category variable that needed to be assigned colours for, # n = 5, same as find_palettes(n = 5)
+```
 
+You can also give the data frame and the column to colour, and
+`find_palettes()` counts the categories for you. This gives the same result as
+`find_palettes(n = 5)`:
 
+```{r, eval = FALSE}
+find_palettes(data = vet_patients, categories = "species")
+```
 
-print(plot_palettes(
+### Preview the candidates
+
+`plot_palettes()` shows the candidates side by side. The grayscale view shows
+whether colours can still be told apart by lightness alone, for example when
+printed in black and white. Add `"deutan"` to `views` to simulate red-green
+colour vision deficiency.
+
+```{r, fig.height = 7}
+plot_palettes(
   candidates,
-  views = c("original", "grayscale"),  # <- Add "deutan" for another view.
-  max_palettes = 20                     # <- Change how many candidates to preview.
-))
+  views = c("original", "grayscale"),
+  max_palettes = 20   # number of candidates to preview
+)
+```
 
+### Select a palette
 
+Once you have chosen a palette, `select_palette()` assigns its colours to your
+category names. Here we use the tenth candidate; change the row number to pick
+a different palette.
 
-# ============================================================
-# STEP 4: Choose species colours and use them in a chart
-# OUR FUNCTION: select_palette() assigns colours to category names.
-# Change the candidate row to choose a different palette.
-# ggplot2 uses the mapping through scale_fill_manual().
-# ============================================================
-
+```{r}
 species_colours <- select_palette(
-  palette = candidates$palette_id[5],  # <- Change 1 to your preferred row.
+  palette = candidates$palette_id[10],
   categories = as.character(species_counts$species)
 )
 
-print(plot_palette(species_colours))
+species_colours
+plot_palette(species_colours)
+```
 
-species_plot <- ggplot(
-  species_counts,
-  aes(x = species, y = Freq, fill = species)
-) +
+As with `find_palettes()`, you can give the data frame and column name
+instead. The categories are then taken from the data, in factor level order,
+and any rows with a missing value are dropped with a message. This gives the
+same result:
+
+```{r, eval = FALSE}
+select_palette(vet_patients, palette = candidates$palette_id[5], categories = "species")
+```
+
+The grayscale display alerts the us that this palette will not have good separation if the figure is meant to be published without colour printing.
+
+### Use the colours in a chart
+
+The result is a named vector, so it can be passed straight to ggplot2's
+`scale_fill_manual()` or `scale_colour_manual()`.
+
+```{r}
+ggplot(species_counts, aes(x = species, y = Freq, fill = species)) +
   geom_col(width = 0.7) +
   scale_fill_manual(values = species_colours) +
   labs(
@@ -107,157 +169,261 @@ species_plot <- ggplot(
     caption = "Simulated example data."
   ) +
   theme_minimal() +
-  theme(
-    legend.position = "none",
-    panel.background = element_rect(fill = "white", colour = NA)
-  )
+  theme(legend.position = "none")
+```
 
-print(species_plot)
+## 3. Categories within a group has colours related to their group
 
+Each breed should look like it belongs to its species: Labradors and Beagles
+in shades of the dog colour, Siamese and Persians in shades of the cat colour.
+`nest_palette()` does this automatically when you give it the species colours as `parent`.
 
-# ============================================================
-# STEP 5: Create breed colours related to the species colours
-# OUR FUNCTION: nest_palette(), WITH parent.
-# Each breed receives a shade related to its species colour.
-# If no suitable palette is found, the function generates shades.
-# ============================================================
+For each species, `nest_palette()` first looks for an existing sequential
+palette whose shades match the parent colour. If none is close enough, it
+generates shades from the parent colour instead.
 
+```{r}
+breed_colours <- nest_palette(
+  vet_patients,
+  categories = "breed",
+  groups = "species",
+  parent = species_colours
+)
 
-# one can also specify the dataframe 
-breed_colours <- nest_palette(vet_patients, categories = "breed", groups = "species", parent = species_colours)
+plot_palette(breed_colours, views = c("original", "grayscale"))
+```
 
+The `report` attribute shows how the colours for each species were obtained,
+and which palette was matched, if any.
 
-
-print(plot_palette(
-  breed_colours,
-  views = c("original", "grayscale")
-))
-
-# Show how the colours were obtained for each species.
+```{r}
 attr(breed_colours, "report")
+```
 
-breed_plot <- ggplot(
-  breed_counts,
-  aes(x = breed, y = Freq, fill = key)
-) +
+Here we can see that the categories under dog, cat, rabbit, and reptile are pulled from existing palettes, while bird's green was not matched to an existing palette, and was generated using the parent hue + chroma. 
+
+
+### Plot the breeds
+
+When `nest_palette()` is given a data frame, the colours are named
+`"species / breed"` (for example `"Dog / Beagle"`). Map `fill` to the matching
+`key` column created in Section 1.
+
+```{r, fig.width = 8, fig.height = 5}
+breed_plot <- ggplot(breed_counts, aes(x = breed, y = Freq, fill = key)) +
   geom_col(width = 0.7) +
-  scale_fill_manual(values = breed_colours) +
   facet_grid(~species, scales = "free_x", space = "free_x") +
   labs(
     title = "Veterinary patients by breed",
-    subtitle = "Breed colours are related to the selected species colours",
-    x = NULL, y = "Frequency in dataset",
+    x = NULL, y = "Number of patients",
     caption = "Simulated example data."
   ) +
   theme_minimal() +
   theme(
     legend.position = "none",
     axis.text.x = element_text(angle = 60, hjust = 1),
-    panel.grid.major.x = element_blank(),
-    panel.background = element_rect(fill = "white", colour = NA)
+    panel.grid.major.x = element_blank()
   )
 
-print(breed_plot)
+breed_plot +
+  scale_fill_manual(values = breed_colours) +
+  labs(subtitle = "Breed colours are shades of the species colours")
+```
 
+### Using vectors instead of a data frame
 
-## alternatively, if there are no duplicated categories between groups:
+Each breed in `vet_patients` belongs to only one species, so you can also give
+the breed and species names as vectors, one group per category. The colours
+are then named by the breed alone. The extra arguments control the matching:
 
-## i.e. if we removed mixed breed from the vet_patients dataset
-## Here we drop the Cat "Mixed breed" row, so every breed name belongs to
-## exactly one species and plain breed names can be used as categories.
+- `max_delta_e`: how close a palette shade must be to the parent colour
+  (lower is stricter), and
+- `luminance`: the lightness range of generated shades.
 
-breed_counts_unique <- subset(
-  breed_counts,
-  !(species == "Cat" & breed == "Mixed breed")
+```{r}
+candidates <- find_palettes(
+  n = nrow(species_counts),
+  type = NULL
 )
-nrow(breed_counts)
-nrow(breed_counts_unique)
 
-breed_colours <- nest_palette(
+species_colours <- select_palette(
+  palette = candidates$palette_id[10],
+  categories = as.character(species_counts$species)
+)
+
+breed_colours_plain <- nest_palette(
+  categories = as.character(breed_counts$breed),
+  groups = as.character(breed_counts$species),
   parent = species_colours,
-  categories = as.character(breed_counts_unique$breed),
-  groups = as.character(breed_counts_unique$species),
-  max_delta_e = 10,       # <- Lower for stricter matching to parent colours.
-  luminance = c(35, 85)   # <- Set the lightness range for generated shades.
+  max_delta_e = 10,
+  luminance = c(35, 85)
+)
+
+head(breed_colours_plain)
+```
+
+## 4. Working with messy data
+
+Real data is rarely this tidy. `vet_patients_raw` has the same animals before
+cleaning:
+
+- 20 animals have a missing species and 30 have a missing breed, and
+- 25 cats are recorded as "Mixed breed", a name also used for dogs.
+
+```{r}
+data("vet_patients_raw", package = "catpalettes")
+
+vet_patients_raw |> dplyr::group_by(species, breed) |> dplyr::tally() 
+```
+
+With a data frame, catpalettes handles both issues:
+
+- rows with a missing species or breed are dropped, with a message saying
+  how many, and
+- colours are assigned to each species and breed pair, so
+  `"Dog / Mixed breed"` and `"Cat / Mixed breed"` get different colours, each
+  a shade of its own species.
+
+```{r}
+candidates <- find_palettes(data = vet_patients_raw, categories = "species")
+
+
+species_colours <- select_palette(
+  data = vet_patients_raw,
+  palette = candidates$palette_id[10],
+  categories = "species"
 )
 
 
+breed_colours_raw <- nest_palette(
+  vet_patients_raw,
+  categories = "breed",
+  groups = "species",
+  parent = species_colours
+)
 
-# ============================================================
-# STEP 6: Alternatively, generate breed colours without a parent
-# OUR FUNCTION: nest_palette(), WITHOUT parent.
-# Generate related shades within groups without existing parent colours.
-# Omit hues below if you want automatic group hues.
-# ============================================================
+breed_colours_raw[grepl("Mixed breed", names(breed_colours_raw))]
+```
 
+To plot these colours, build the same `"species / breed"` key in the counts.
+
+
+```{r, fig.width = 8, fig.height = 5}
+
+vet_patients_raw |> 
+  dplyr::filter(!is.na(species) & !is.na(breed)) |> ##NAs need to be dropped manually  
+  dplyr::mutate(key = paste(species, breed,
+                              sep = " / ")) |> # need to paste together group and category to match to colours generated by nest_palette
+  dplyr::group_by(species, breed, key) |>
+  dplyr::tally() |> 
+ggplot(aes(x = breed, y = n, fill = key)) +
+  geom_col(width = 0.7) +
+  scale_fill_manual(values = breed_colours_raw) +
+  facet_grid(~species, scales = "free_x", space = "free_x") +
+  labs(
+    title = "Veterinary patients by breed (raw data)",
+    subtitle = "\"Mixed breed\" has a different colour for dogs and cats",
+    x = NULL, y = "Number of patients",
+    caption = "Simulated example data. Animals with a missing species or breed are not shown."
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 60, hjust = 1),
+    panel.grid.major.x = element_blank()
+  )
+```
+
+If you give vectors instead of a data frame, category names must be unique.
+In that case, make shared names unique yourself (for example with
+`paste(species, breed)`) before calling `nest_palette()`.
+
+## 5. Generating colours without a parent palette
+
+You do not need existing species colours to create nested colours. Without
+`parent`, `nest_palette()` generates shades in the
+[HCL colour space](https://hclwizard.org/).
+
+### Choose your own hues
+
+Give one hue (0 to 360 degrees) per species with `hues`. `chroma` sets the
+colour intensity and `luminance` sets the darker-to-lighter range.
+
+```{r}
 generated_colours <- nest_palette(
-vet_patients, "breed", "species",
-  hues = c(
-    Dog = 250, Cat = 30, Rabbit = 130, Bird = 80, Reptile = 320
-  ),                     # <- specify your own hue for each species.
-  luminance = c(35, 85),  # <- Set the darker-to-lighter range.
-  chroma = 45            # <- Set colour intensity.
+  vet_patients, "breed", "species",
+  hues = c(Dog = 250, Cat = 30, Rabbit = 130, Bird = 80, Reptile = 320),
+  luminance = c(35, 85),
+  chroma = 80
 )
 
-print(plot_palette(
-  generated_colours,
-  views = c("original", "grayscale")
-))
+plot_palette(generated_colours, views = c("original", "grayscale"))
+```
 
+The colours use the same `"species / breed"` names, so they can be swapped
+into the breed chart from Section 3:
 
-## alternative behaviour example 2
-breed_colours <- nest_palette(vet_patients, "breed", "species")                    # automatic group hues
-
-print(plot_palette(
-  breed_colours,
-  views = c("original", "grayscale")
-))
-
-# alternative behaviour #3 
-
-breed_colours <- nest_palette(vet_patients, "breed")                               # groups = NULL: one hue per breed
-print(plot_palette(
-  breed_colours,
-  views = c("original", "grayscale")
-))
-
-print(plot_palette(
-  breed_colours,
-  views = c("original", "grayscale")
-))
-
-
-# Apply this alternative mapping to a new version of the breed chart.
-# The original breed_plot keeps its existing colours.
-generated_plot <- breed_plot
-
-# Remove the existing fill scale before applying the alternative.
-generated_plot$scales$scales <- Filter(
-  function(scale) !"fill" %in% scale$aesthetics,
-  generated_plot$scales$scales
-)
-
-generated_plot <- generated_plot +
+```{r, fig.width = 8, fig.height = 5}
+breed_plot +
   scale_fill_manual(values = generated_colours) +
   labs(subtitle = "Breed colours generated from chosen species hues")
-
-print(generated_plot)
-
-
-# ============================================================
-# STEP 7: Optionally assess or export your colours
-# OUR FUNCTION: assess_palette() reports colour separation only.
-# OUR FUNCTION: export_palette() saves the category-colour mapping.
-# Uncomment the lines you want to run.
-# ============================================================
-
-# assess_palette(breed_colours, threshold = 10)
-
-# export_palette(species_colours, file = "species_colours.csv")
-# export_palette(breed_colours, file = "breed_colours.csv")
-
-# ggplot2::ggsave(
-#   "breed_chart.png", breed_plot,
-#   width = 12, height = 6, dpi = 300, bg = "white"
-# )
 ```
+
+### Let catpalettes choose the hues
+
+Leave out `hues` and the species hues are spaced evenly around the colour wheel:
+
+```{r}
+auto_colours <- nest_palette(data = vet_patients, "breed", "species")
+
+plot_palette(auto_colours, views = c("original", "grayscale"))
+```
+
+### One hue per category
+
+Leave out `groups` and every breed is treated as its own group, receiving its
+own distinct hue. In this case, using catpalettes is not necessary as other plotting packages can handle this naively. 
+```{r}
+flat_colours <- nest_palette(vet_patients, "breed")
+
+plot_palette(flat_colours, views = c("original", "grayscale"))
+```
+
+## 6. Check and export your colours
+
+`assess_palette()` reports pairs of colours that may be hard to tell apart.
+It only reports on colour separation and does not change the colours.
+
+```{r, eval = FALSE}
+assess_palette(breed_colours, threshold = 10)
+```
+
+`export_palette()` saves the category-to-colour mapping as a CSV file, so the
+same colours can be reused in other scripts or shared with collaborators.
+
+```{r, eval = FALSE}
+export_palette(species_colours, file = "species_colours.csv")
+export_palette(breed_colours, file = "breed_colours.csv")
+```
+
+Charts can be saved as usual with `ggplot2::ggsave()`:
+
+```{r, eval = FALSE}
+ggsave(
+  "breed_chart.png",
+  breed_plot + scale_fill_manual(values = breed_colours),
+  width = 12, height = 6, dpi = 300, bg = "white"
+)
+```
+
+## Summary
+
+| Task                                         | Function           |
+|----------------------------------------------|--------------------|
+| Find palettes with enough colours            | `find_palettes()`  |
+| Preview and compare candidate palettes       | `plot_palettes()`  |
+| Assign a palette's colours to categories     | `select_palette()` |
+| Preview a chosen set of colours              | `plot_palette()`   |
+| Create related shades for nested categories  | `nest_palette()`   |
+| Check that colours can be told apart         | `assess_palette()` |
+| Save colours to a file                       | `export_palette()` |

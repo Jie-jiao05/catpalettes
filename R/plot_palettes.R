@@ -71,7 +71,7 @@ plot_palettes <- function(
     }
     palette_list <- lapply(seq_len(nrow(chosen)), function(i) {
       size <- if (is.na(sizes[i])) NULL else sizes[i]
-      select_palette(as.character(chosen$palette_id[i]), n = size)
+      select_palette(palette = as.character(chosen$palette_id[i]), n = size)
     })
     names(palette_list) <- as.character(chosen$palette_id)
   } else {

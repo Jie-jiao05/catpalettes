@@ -1,5 +1,10 @@
-# Creates data/vet_patients.rda: a hypothetical dataset of 1,000 animals
-# treated at a vet clinic. All values are simulated (fictional).
+# Creates data/vet_patients_raw.rda and data/vet_patients.rda: a hypothetical
+# dataset of 1,000 animals treated at a vet clinic. All values are simulated
+# (fictional).
+#  - vet_patients_raw: the full simulated data, including missing values and
+#    cats recorded as "Mixed breed".
+#  - vet_patients: vet_patients_raw without rows that have a missing species or
+#    breed, and without cats recorded as "Mixed breed".
 # Run from the project root: source("data-raw/vet_patients.R")
 
 set.seed(2026)
@@ -67,4 +72,22 @@ message("Cat / Mixed breed rows: ", sum(vet_patients$species == "Cat" &
 message("Missing species: ", sum(is.na(vet_patients$species)),
         "; missing breed: ", sum(is.na(vet_patients$breed)))
 
+vet_patients_raw <- vet_patients
+save(vet_patients_raw, file = "data/vet_patients_raw.rda", compress = "xz")
+
+# ---- Clean version -----------------------------------------------------------
+# Drops rows with a missing species or breed, then cats recorded as "Mixed breed".
+# Factor levels are kept as in vet_patients_raw ("Mixed breed" is still a Dog
+# breed). id is kept, so rows can be traced back to vet_patients_raw.
+message("vet_patients_raw rows: ", nrow(vet_patients_raw))
+
+vet_patients <- vet_patients_raw[!is.na(vet_patients_raw$species) &
+                                   !is.na(vet_patients_raw$breed), ]
+message("After removing missing species/breed: ", nrow(vet_patients))
+
+vet_patients <- vet_patients[!(vet_patients$species == "Cat" &
+                                 vet_patients$breed == "Mixed breed"), ]
+message("After removing Cat / Mixed breed: ", nrow(vet_patients))
+
+rownames(vet_patients) <- NULL
 save(vet_patients, file = "data/vet_patients.rda", compress = "xz")

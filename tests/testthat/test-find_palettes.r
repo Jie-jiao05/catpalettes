@@ -1,6 +1,6 @@
-vet_patients <- local({
-  utils::data("vet_patients", package = "catpalettes", envir = environment())
-  vet_patients
+vet_patients_raw <- local({
+  utils::data("vet_patients_raw", package = "catpalettes", envir = environment())
+  vet_patients_raw
 })
 
 catalogue <- as.data.frame(paletteer::palettes_d_names)
@@ -56,18 +56,18 @@ test_that("asking for more colours than any palette has gives a message", {
 # ---- data interface ----------------------------------------------------------
 
 test_that("data + categories counts distinct non-missing values, same as n", {
-  # vet_patients has 20 missing species; find_palettes() drops them.
-  n_species <- length(unique(stats::na.omit(vet_patients$species)))
+  # vet_patients_raw has 20 missing species; find_palettes() drops them.
+  n_species <- length(unique(stats::na.omit(vet_patients_raw$species)))
   dropped <- "Dropped 20 of 1000 rows with missing values \\(species: 20\\)"
 
   expect_message(
-    from_data <- find_palettes(data = vet_patients, categories = "species"),
+    from_data <- find_palettes(data = vet_patients_raw, categories = "species"),
     dropped
   )
   expect_identical(from_data, find_palettes(n = n_species))
 
   expect_message(
-    from_data <- find_palettes(data = vet_patients, categories = "species", type = "qualitative"),
+    from_data <- find_palettes(data = vet_patients_raw, categories = "species", type = "qualitative"),
     dropped
   )
   expect_identical(from_data, find_palettes(n = n_species, type = "qualitative"))
@@ -92,15 +92,15 @@ test_that("data mode drops rows with missing categories and says so", {
 
 test_that("invalid argument combinations are rejected", {
   expect_error(
-    find_palettes(data = vet_patients, categories = "species", n = 5),
+    find_palettes(data = vet_patients_raw, categories = "species", n = 5),
     "not both"
   )
   expect_error(find_palettes(categories = "species"), "data must also be supplied")
   expect_error(find_palettes(), "Supply n, or data and categories")
-  expect_error(find_palettes(data = vet_patients), "name of one column")
-  expect_error(find_palettes(data = vet_patients, categories = "colour"), "name of one column")
+  expect_error(find_palettes(data = vet_patients_raw), "name of one column")
+  expect_error(find_palettes(data = vet_patients_raw, categories = "colour"), "name of one column")
   expect_error(
-    find_palettes(data = vet_patients, categories = c("species", "breed")),
+    find_palettes(data = vet_patients_raw, categories = c("species", "breed")),
     "name of one column"
   )
   expect_error(find_palettes(data = list(a = 1), categories = "a"), "data frame")

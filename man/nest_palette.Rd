@@ -32,13 +32,13 @@ every category is its own group and receives its own hue.}
 \item{parent}{Optional vector of parent colours, named by group.
 Requires \code{groups}.}
 
-\item{hues}{Optional numeric vector of hues in degrees, named by
+\item{hues}{Optional numeric vector of hues in degrees (range 0-360, e.g. 0 = red, 120 = green, 240 = blue), named by
 group (or by category when \code{groups} is NULL).}
 
-\item{chroma}{Chroma of generated colours. Defaults to 45 when parent is null.}
+\item{chroma}{Chroma of generated colours. This is related to the colour intensity. Typical range between 0-100. Defaults to 60 when parent is null.}
 
-\item{luminance}{Two numeric values specifying the luminance
-range. Defaults to c(35, 85).}
+\item{luminance}{Two numeric values specifying the luminance (perceived brightness)
+range (0-100). Defaults to c(35, 85).}
 
 \item{max_delta_e}{Maximum colour distance between a parent
 colour and a matching palette shade.}
@@ -95,6 +95,7 @@ nest_palette(
 )
 
 # From a data frame
+data(vet_patients)
 nest_palette(vet_patients, categories = "breed", groups = "species")
 
 # With parent colours

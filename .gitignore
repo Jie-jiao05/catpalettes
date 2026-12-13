@@ -1,1 +1,7 @@
 inst/doc
+
+# Quarto/Positron preview output
+README_files/
+README.html
+/doc/
+/Meta/

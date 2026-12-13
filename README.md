@@ -35,7 +35,7 @@ library(catpalettes)
 ## 4. Example
 
 This example uses the included `vet_patients` dataset to select colours for species and create related shades for breeds within each species. Before using catpalettes, prepare unique category names and, for nested colours, one group label per category.
-For a complete worked example, see [example_vet_patients.r](example_vet_patients.r).
+For a complete worked example, see the [Getting started vignette](vignettes/catpalettes.Rmd), or run `vignette("catpalettes", package = "catpalettes")` in R after installing with `devtools::install_github("Jie-jiao05/catpalettes", build_vignettes = TRUE)`.
 
 Load the package with `library()` and the included dataset with `data()`.
 
@@ -96,7 +96,7 @@ If there are non-unique categories between groups, (for example "mixed breed" in
 
 ```r
 breed_colours <- nest_palette(
-data = vet_patients, 
+data = vet_patients_raw, 
 categories = "breed", 
 groups = "species", 
 parent = species_colours
@@ -104,6 +104,7 @@ parent = species_colours
 
 plot_palette(breed_colours)
 ```
+Note that NAs in groups or categories will be dropped. 
 
 Alternatively, **use `nest_palette()` without `parent`** to generate grouped colours automatically. This is an alternative to the previous call, not a required additional step.
 
@@ -131,3 +132,13 @@ export_palette(
   file    = "breed_colours.csv"  # <- Change the output filename.
 )
 ```
+
+## 5. Acknowledgements
+
+catpalettes is built on [paletteer](https://github.com/EmilHvitfeldt/paletteer) by Emil Hvitfeldt, which brings together palettes from many R packages under one interface. `find_palettes()`, `select_palette()` and `plot_palettes()` look up palettes through paletteer when they run.
+
+To make `nest_palette()` faster, catpalettes also stores the colours of 280 sequential palettes, taken through paletteer, from the following packages. Each palette keeps its original ID (e.g. `ggsci::emerald_tw3`), so its source is always shown. The palettes remain the work of their original authors; please cite the source package when you use one of its palettes.
+
+amerika, awtools, beyonce, calecopal, cartography, colorBlindness, colRoz, dichromat, fishualize, futurevisions, ggprism, ggsci, ggthemes, grDevices, jcolors, khroma, lisa, MapPalettes, MexBrewer, miscpalettes, MoMAColors, nbapalettes, NineteenEightyR, nord, palettesForR, PNWColors, PrettyCols, rcartocolor, RColorBrewer, Redmonder, soilpalettes, tayloRswift, trekcolors, unikn, vapoRwave, werpals.
+
+The stored palettes are rebuilt with [data-raw/sequential_palettes.R](data-raw/sequential_palettes.R).
