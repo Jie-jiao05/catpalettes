@@ -22,6 +22,7 @@
 #'
 #' @source Simulated data generated for the catpalettes package
 #'   using a random seed of 2026. All observations are fictional.
+#'   in `data-raw/vet_patients.R`. All observations are fictional.
 #'
 #' @examples
 #' data(vet_patients)
