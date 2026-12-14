@@ -43,6 +43,10 @@ Load the package with `library()` and the included dataset with `data()`.
 library(catpalettes)
 data("vet_patients", package = "catpalettes")
 
+# Prepare unique species and breed categories
+species_names <- unique(as.character(vet_patients$species))
+breed_data <- unique(vet_patients[, c("species", "breed")])
+
 ```
 
 **Find palettes with `find_palettes()`** that have enough colours for the species. Use `type = NULL` to include all discrete palette types.
