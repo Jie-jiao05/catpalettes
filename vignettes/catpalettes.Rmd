@@ -104,6 +104,7 @@ head(candidates)
 nrow(candidates)
 ```
 
+
 You can also give the data frame and the column to colour, and
 `find_palettes()` counts the categories for you. This gives the same result as
 `find_palettes(n = 5)`:
@@ -125,6 +126,24 @@ plot_palettes(
   views = c("original", "grayscale"),
   max_palettes = 20   # number of candidates to preview
 )
+```
+
+
+This can be very useful for quickly browsing the few palettes that have more than 30 categories.  
+
+```{r}
+candidates <- find_palettes(
+  n = 30,
+  type = "qualitative"
+)
+
+plot_palettes(
+  candidates,
+  views = c("original", "grayscale"),
+  max_palettes = 50   # number of candidates to preview
+)
+
+
 ```
 
 ### Select a palette
