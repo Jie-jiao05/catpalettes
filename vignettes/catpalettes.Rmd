@@ -132,13 +132,13 @@ plot_palettes(
 This can be very useful for quickly browsing the few palettes that have more than 30 categories.  
 
 ```{r}
-candidates <- find_palettes(
+candidates_30 <- find_palettes(
   n = 30,
   type = "qualitative"
 )
 
 plot_palettes(
-  candidates,
+  candidates_30,
   views = c("original", "grayscale"),
   max_palettes = 50   # number of candidates to preview
 )
